@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marcador WWE y AEW</title>
+<meta name="claude:search" content="Tablero de lucha libre para tablet, sin scroll, con pestañas WWE y AEW: tarjetas de campeones actuales con foto, afiche y cuenta regresiva del próximo evento y marcas del programa. Se actualiza buscando en la web con Claude. Estilo infografía oscura de campeones.">
+<style>
+:root{--bg1:#060f2e;--bg2:#0c2a78;--acc:#d9183c;--soft:#7fb0ff;--mut:#ffffffa0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body.aew{--bg1:#140f02;--bg2:#4a3a05;--acc:#c9a227;--soft:#ffd75e}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(120% 70% at 85% 0%,var(--bg2),transparent 65%),linear-gradient(180deg,var(--bg2),var(--bg1) 45%,#08080c);color:#eceef3;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .5s}
+.app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.top{display:flex;align-items:center;gap:8px}
+.tab{padding:8px 26px;border-radius:12px;border:1px solid #ffffff2a;background:#00000035;color:inherit;font:inherit;font-size:20px;font-weight:900;letter-spacing:.08em;cursor:pointer}
+.tab.on{background:var(--acc);border-color:var(--soft);box-shadow:0 0 16px color-mix(in srgb,var(--acc) 60%,transparent)}
+.st{flex:1;text-align:right;font-size:11px;color:var(--mut)}
+.btn{border:1px solid var(--soft);background:#0005;color:var(--soft);border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.btn[disabled]{opacity:.5}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(250px,30%);gap:10px}
+.cg{display:grid;gap:8px;min-height:0;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr))}
+.pc,.poster{position:relative;min-height:0;min-width:0;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid color-mix(in srgb,var(--soft) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 45%,#15120e),#0b0a09)}
+.ini{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(36px,9vh,80px);font-weight:900;color:#ffffff28}
+img.pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.lb{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;background:linear-gradient(transparent,#000e)}
+.lb b{display:block;font-size:clamp(13px,2.4vh,21px);line-height:1.1;text-transform:uppercase;font-weight:900}
+.lb small{display:block;color:var(--soft);font-size:clamp(9px,1.5vh,12px);letter-spacing:.08em;text-transform:uppercase;margin-top:3px;font-weight:700}
+.side{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0}
+.poster{cursor:pointer;background:radial-gradient(90% 70% at 50% 30%,color-mix(in srgb,var(--acc) 60%,transparent),transparent 70%),linear-gradient(180deg,#0b0b12,#17121d)}
+.pt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:14px;background:linear-gradient(transparent 35%,#000d)}
+.pt small{color:var(--soft);font-weight:800;letter-spacing:.14em;font-size:11px}
+.pt b{font-size:clamp(20px,4vh,34px);line-height:1.05;text-transform:uppercase;font-weight:900}
+.pt span{color:var(--mut);font-size:13px}
+.cd{display:flex;gap:6px;margin-top:6px}
+.cd div{flex:1;text-align:center;border:1px solid var(--soft);border-radius:10px;padding:4px 2px;background:#0008}
+.cd strong{display:block;font-size:clamp(18px,3.4vh,28px);font-weight:900}
+.cd i{font-style:normal;font-size:10px;color:var(--mut);text-transform:uppercase}
+.brands{display:flex;gap:6px;flex-wrap:wrap}
+.brands span{flex:1;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid var(--soft);background:color-mix(in srgb,var(--acc) 30%,transparent);font-weight:800;font-size:12px;letter-spacing:.06em;white-space:nowrap}
+@media(max-aspect-ratio:1/1){.main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 32%}.pt b{font-size:clamp(18px,3vh,28px)}}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="top"><button class="tab on" data-t="wwe">WWE</button><button class="tab" data-t="aew">AEW</button><div class="st" id="st"></div><button class="btn" id="up">Actualizar</button></div>
+ <div class="main"><div class="cg" id="cg"></div><div class="side"><div class="poster" id="po"></div><div class="brands" id="br"></div></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DEF={
+wwe:{brands:['RAW','SMACKDOWN','NXT'],next:{n:'Royal Rumble 2027',s:'State Farm Stadium · Glendale, Arizona',d:'2027-02-06T20:00:00-03:00'},
+ ch:[['Mundial Peso Pesado','Roman Reigns'],['Undisputed WWE','Sami Zayn'],['Mundial Femenino','Liv Morgan'],['Femenino WWE','Tiffany Stratton'],['Intercontinental','Chad Gable'],['Estados Unidos','Trick Williams'],['Interc. Femenino','Iyo Sky'],['Estados Unidos Fem.','Jacy Jayne'],['Parejas Mundial','Penta y Je’Von Evans'],['Parejas WWE','The MFTs'],['Parejas Femenino','Charlotte Flair y Tatum Paxley'],['NXT','Grayson Waller']]},
+aew:{brands:['DYNAMITE','COLLISION','ROH'],next:{n:'Próximo evento por anunciar',s:'Worlds End fue el 19 dic en Minneapolis',d:''},
+ ch:[['Mundial','Vacante (verificar)'],['Mundial Femenino','Thekla (verificar)'],['Parejas','The Young Bucks (verificar)'],['Tríos','The Good, The Bad & El Guapo (verificar)']]}
+};
+const NAME={wwe:'WWE',aew:'AEW'};
+let tab='wwe',cur=null;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+function data(k){let l=null;try{l=JSON.parse(ls.get('live3_'+k))}catch(e){}return l?{...DEF[k],...l}:DEF[k]}
+function pic(el,key){const p=ls.get('foto_'+key);if(p){el.querySelectorAll('img.pimg').forEach(x=>x.remove());const i=document.createElement('img');i.className='pimg';i.alt='';i.src=p;el.prepend(i)}}
+function render(k){tab=k;document.body.className=k==='aew'?'aew':'';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===k));
+ const d=data(k),n=d.ch.length,r=n>8?3:n>3?2:1,c=Math.ceil(n/r);
+ const g=$('#cg');g.style.setProperty('--c',c);g.style.setProperty('--r',r);
+ g.innerHTML=d.ch.map(x=>`<div class="pc" data-k="${esc(k+':'+x[1])}"><div class="ini">${esc(x[1][0])}</div><div class="lb"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div></div>`).join('');
+ g.querySelectorAll('.pc').forEach(e=>pic(e,e.dataset.k));
+ const e=d.next,ok=e.d&&!isNaN(new Date(e.d));
+ const po=$('#po');po.dataset.k='ev:'+k+':'+e.n;
+ po.innerHTML=`<div class="pt"><small>PRÓXIMO EVENTO</small><b>${esc(e.n)}</b><span>${esc(e.s||'')}</span>${ok?`<div class="cd" data-d="${esc(e.d)}"><div><strong>-</strong><i>días</i></div><div><strong>-</strong><i>horas</i></div><div><strong>-</strong><i>min</i></div></div>`:''}</div>`;
+ pic(po,po.dataset.k);
+ $('#br').innerHTML=d.brands.map(b=>`<span>${esc(b)}</span>`).join('');
+ const ts=ls.get('ts3_'+k);$('#st').textContent=ts?'Actualizado '+new Date(+ts).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · busca en la web, verifica títulos clave':'Datos al 20/12/2026 · toca una tarjeta para poner foto';
+ tick()}
+function tick(){const e=document.querySelector('.cd');if(!e)return;const ms=new Date(e.dataset.d)-Date.now(),v=e.querySelectorAll('strong');
+ if(ms<=0){v.forEach(x=>x.textContent='0');return}v[0].textContent=Math.floor(ms/864e5);v[1].textContent=Math.floor(ms%864e5/36e5);v[2].textContent=Math.floor(ms%36e5/6e4)}
+setInterval(tick,30000);
+// fotos
+const fi=document.createElement('input');fi.type='file';fi.accept='image/*';
+document.addEventListener('click',e=>{const c=e.target.closest('.pc,.poster');if(c){cur=c;fi.value='';fi.click()}});
+fi.onchange=()=>{const f=fi.files[0];if(!f||!cur)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const w=Math.min(420,im.width),cv=document.createElement('canvas');cv.width=w;cv.height=im.height*w/im.width;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  const d=cv.toDataURL('image/jpeg',.8);if(!ls.set('foto_'+cur.dataset.k,d))alert('No hay espacio para guardar la foto');pic(cur,cur.dataset.k);URL.revokeObjectURL(u)};im.src=u};
+// actualización automática vía Claude con búsqueda web
+async function refresh(silent){
+ const sample=await (window.claude&&claude.use?claude.use('sample').catch(()=>null):null);
+ if(!sample){if(!silent)$('#st').textContent='Actualización automática no disponible aquí';return}
+ const k=tab,b=$('#up');b.disabled=true;b.textContent='Buscando…';
+ const lista=k==='wwe'?'Mundial Peso Pesado, Undisputed WWE, Mundial Femenino, Femenino WWE, Intercontinental, Estados Unidos, Intercontinental Femenino, Estados Unidos Femenino, Parejas Mundial, Parejas WWE, Parejas Femenino, NXT':'Mundial, Mundial Femenino, TNT, TBS, Continental, Internacional, Parejas, Tríos';
+ const p=`Hoy es ${new Date().toISOString().slice(0,10)}. Busca en la web los campeones ACTUALES de ${NAME[k]} y su próximo evento premium o pay-per-view. Títulos: ${lista}. Responde SOLO un JSON válido, sin texto extra: {"champions":[{"t":"título en español","n":"nombre del campeón"}],"next":{"n":"nombre del evento","s":"estadio y ciudad","d":"fecha y hora ISO 8601 con zona, o vacío si no se sabe"}}. Si un título está vacante, escribe Vacante.`;
+ try{const r=await sample.json(p,{webSearch:true});
+  const ch=(r.champions||[]).filter(x=>x&&x.t&&x.n).slice(0,12).map(x=>[String(x.t).slice(0,40),String(x.n).slice(0,60)]);
+  if(ch.length<3)throw new Error('pocos datos');
+  const nx=r.next&&r.next.n?{n:String(r.next.n).slice(0,60),s:String(r.next.s||'').slice(0,80),d:String(r.next.d||'')}:DEF[k].next;
+  ls.set('live3_'+k,JSON.stringify({ch,next:nx}));ls.set('ts3_'+k,String(Date.now()));if(tab===k)render(k);
+ }catch(e){if(!silent)$('#st').textContent='No se pudo actualizar ahora, intenta de nuevo'}
+ b.disabled=false;b.textContent='Actualizar'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>render(b.dataset.t));
+$('#up').onclick=()=>refresh(false);
+render('wwe');
+setTimeout(()=>{const t=+ls.get('ts3_'+tab)||0;if(Date.now()-t>432e5)refresh(true)},1500);
+</script>
+</body>
+</html>
